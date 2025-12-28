@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Computer Networks Quiz (Lite)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #topbar { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+    #card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; }
+    .option { margin: 8px 0; }
+    .controls { margin-top: 12px; display: flex; gap: 8px; }
+    .correct { background: #e7f7ee; border-left: 4px solid #10b981; padding-left: 8px; }
+    .wrong { background: #fdecec; border-left: 4px solid #ef4444; padding-left: 8px; }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <strong id="scoreText">Score: 0 / 20</strong>
+    <span id="qCount">Question 1 of 20</span>
+    <span id="marksBadge">Marks: 1</span>
+  </div>
+
+  <div id="card">
+    <h2 id="questionTitle">Loading…</h2>
+    <div id="options"></div>
+    <div id="statusText" style="min-height:1em;color:#333;"></div>
+    <div class="controls">
+      <button id="restartBtn" type="button">Restart Quiz</button>
+      <button id="nextBtn" type="button" disabled>Next</button>
+    </div>
+    <div id="helperText" style="color:#666;font-size:0.9em;">Select an option to enable “Next”.</div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { q: "Which OSI layer handles end-to-end transport and reliability?", options: ["Network", "Transport", "Session", "Data Link"], answer: 1 },
+      { q: "Which protocol maps IP addresses to MAC addresses?", options: ["DNS", "ARP", "DHCP", "ICMP"], answer: 1 },
+      { q: "Which device uses MAC addresses to forward frames (Layer 2)?", options: ["Router", "Switch", "Hub", "Firewall"], answer: 1 },
+      { q: "Primary purpose of DHCP?", options: ["Auto IP configuration", "Encrypt packets", "Resolve domains", "Monitor latency"], answer: 0 },
+      { q: "Default port for HTTP?", options: ["21", "25", "80", "22"], answer: 2 },
+      { q: "Method to let many devices share one public IP?", options: ["NAT", "CIDR", "Subnetting", "Loopback"], answer: 0 },
+      { q: "Connection-oriented transport protocol?", options: ["UDP", "TCP", "ICMP", "IP"], answer: 1 },
+      { q: "Usable hosts in a /24 IPv4 subnet?", options: ["254", "255", "256", "253"], answer: 0 },
+      { q: "Secure remote login protocol?", options: ["Telnet", "SSH", "FTP", "SNMP"], answer: 1 },
+      { q: "OSI layer for routing and logical addressing?", options: ["Data Link", "Network", "Transport", "Physical"], answer: 1 },
+      { q: "Wi‑Fi standard with MIMO at 2.4/5 GHz?", options: ["802.11b", "802.11a", "802.11n", "802.11g"], answer: 2 },
+      { q: "Protocol for sending emails from client to server?", options: ["POP3", "IMAP", "SMTP", "HTTPS"], answer: 2 },
+      { q: "Address type to send to all hosts in a subnet?", options: ["Unicast", "Multicast", "Broadcast", "Anycast"], answer: 2 },
+      { q: "Tool that sends ICMP Echo to test reachability?", options: ["traceroute", "ping", "nslookup", "netstat"], answer: 1 },
+      { q: "Purpose of VLAN?", options: ["Speed ports", "Separate broadcast domains", "Encrypt L2", "Route subnets"], answer: 1 },
+      { q: "IPv6 local-only address type?", options: ["Global Unicast", "Link-Local", "Anycast", "Multicast"], answer: 1 },
+      { q: "Protocol resolving domains to IPs?", options: ["DHCP", "DNS", "NTP", "BGP"], answer: 1 },
+      { q: "CIDR helps mainly with?", options: ["Time sync", "Flexible allocation & aggregation", "Wireless encryption", "Email auth"], answer: 1 },
+      { q: "Distance-vector routing protocol using hop count?", options: ["OSPF", "EIGRP", "RIP", "BGP"], answer: 2 },
+      { q: "Device separating broadcast domains via IP routing?", options: ["Hub", "Switch", "Router", "Repeater"], answer: 2 },
+    ];
+
+    let order = [...Array(QUESTIONS.length).keys()];
+    let currentIndex = 0;
+    let score = 0;
+    let graded = false; // whether current question was graded
+
+    const scoreText = document.getElementById('scoreText');
+    const qCount = document.getElementById('qCount');
+    const marksBadge = document.getElementById('marksBadge');
+    const questionTitle = document.getElementById('questionTitle');
+    const optionsDiv = document.getElementById('options');
+    const statusText = document.getElementById('statusText');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const helperText = document.getElementById('helperText');
+
+    function updateTop() {
+      scoreText.textContent = `Score: ${score} / ${QUESTIONS.length}`;
+      if (currentIndex < QUESTIONS.length) {
+        qCount.textContent = `Question ${currentIndex + 1} of ${QUESTIONS.length}`;
+      } else {
+        qCount.textContent = `Completed`;
+      }
+      marksBadge.textContent = 'Marks: 1';
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= QUESTIONS.length) {
+        showResult();
+        return;
+      }
+      graded = false;
+      nextBtn.disabled = true;
+      statusText.textContent = '';
+      helperText.textContent = 'Select an option to enable “Next”.';
+
+      const qObj = QUESTIONS[order[currentIndex]];
+      questionTitle.textContent = qObj.q;
+      optionsDiv.innerHTML = '';
+
+      qObj.options.forEach((optText, idx) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'opt';
+        input.value = String(idx);
+        input.addEventListener('change', () => {
+          nextBtn.disabled = false;
+          helperText.textContent = '';
+        });
+        const span = document.createElement('span');
+        span.textContent = ' ' + optText;
+        label.appendChild(input);
+        label.appendChild(span);
+        optionsDiv.appendChild(label);
+      });
+
+      updateTop();
+    }
+
+    function gradeCurrent() {
+      if (graded) return;
+      graded = true;
+      const qObj = QUESTIONS[order[currentIndex]];
+      const correct = qObj.answer;
+      const selected = document.querySelector('input[name="opt"]:checked');
+      const selectedVal = selected ? Number(selected.value) : null;
+
+      // decorate
+      const labels = optionsDiv.querySelectorAll('.option');
+      labels.forEach(label => {
+        const val = Number(label.querySelector('input').value);
+        if (val === correct) label.classList.add('correct');
+        if (selectedVal !== null && val === selectedVal && selectedVal !== correct) {
+          label.classList.add('wrong');
+        }
+      });
+
+      if (selectedVal === correct) {
+        score += 1;
+        statusText.textContent = 'Correct ✔';
+        statusText.style.color = '#10b981';
+      } else {
+        statusText.textContent = 'Incorrect ✖';
+        statusText.style.color = '#ef4444';
+      }
+      updateTop();
+    }
+
+    function showResult() {
+      questionTitle.textContent = 'Quiz Completed';
+      optionsDiv.innerHTML = `<p>Your score: <strong>${score} / ${QUESTIONS.length}</strong></p>`;
+      statusText.textContent = '';
+      nextBtn.disabled = true;
+      helperText.textContent = 'Click “Restart Quiz” to try again.';
+      updateTop();
+    }
+
+    restartBtn.addEventListener('click', () => {
+      score = 0;
+      currentIndex = 0;
+      graded = false;
+      order = [...Array(QUESTIONS.length).keys()];
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!graded) {
+        gradeCurrent(); // first click grades
+        nextBtn.textContent = 'Next';
+        helperText.textContent = 'Click “Next” to continue.';
+      } else {
+        currentIndex += 1; // second click moves forward
+        nextBtn.textContent = 'Next';
+        renderQuestion();
+      }
+    });
+
+    // Start
+    renderQuestion();
+  </script>
+</body>
+</html>
+``
